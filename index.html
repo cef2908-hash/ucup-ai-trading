@@ -1,577 +1,576 @@
+
 <!DOCTYPE html>
-
 <html lang="id">
-
 <head>
-
 <meta charset="UTF-8">
-
 <meta name="viewport" content="width=device-width,initial-scale=1">
-
 <meta name="theme-color" content="#030807">
-
 <title>UCUP AI TRADING</title>
 
 <script src="https://unpkg.com/lightweight-charts@4.2.3/dist/lightweight-charts.standalone.production.js"></script>
 
 <style>
-
 *{box-sizing:border-box}
-
 body{margin:0;background:#030807;color:#edf7f3;font-family:Arial,sans-serif}
-
-header{padding:18px 16px;border-bottom:1px solid #18342b;display:flex;justify-content:space-between;align-items:center}
-
-.logo{font-size:20px;font-weight:bold;color:#31e6a0}
-
-.status{font-size:11px;color:#31e6a0}
-
-main{max-width:1100px;margin:auto;padding:16px}
-
-h2{font-size:18px;margin:12px 0}
-
-.panel{background:#091510;border:1px solid #19382b;border-radius:13px;padding:15px;margin-bottom:15px}
-
-button{background:#10251b;color:#cce5d8;border:1px solid #244b37;border-radius:8px;padding:10px 13px;margin:3px;cursor:pointer}
-
-button.active{background:#13a96c;color:white;border-color:#13a96c}
-
-button:disabled{opacity:.5}
-
-.controls{display:flex;flex-wrap:wrap;gap:4px}
-
-#chart{height:350px;width:100%;margin-top:12px}
-
-.price{font-size:25px;font-weight:bold;color:#31e6a0;margin-top:12px}
-
-.muted{font-size:12px;color:#91a99b}
-
-#marketStatus{font-size:12px;color:#91a99b;margin-top:10px}
-
-.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
-
-.stat{background:#102019;border-radius:9px;padding:12px}
-
-.stat small{color:#91a99b}
-
-.stat strong{display:block;margin-top:7px}
-
-input{width:100%;padding:13px;background:#07110c;border:1px solid #244b37;border-radius:8px;color:white;margin:8px 0}
-
-#chatMessages{height:220px;overflow:auto;background:#07110c;border-radius:8px;padding:12px;font-size:14px;line-height:1.5}
-
-.message{margin-bottom:12px;white-space:pre-wrap}
-
-.user{color:#55dba0}
-
-.ai{color:#e7f4ed}
-
-.send{width:100%;background:#13a96c;color:white}
-
-footer{text-align:center;color:#60776a;font-size:11px;padding:20px}
-
-@media(max-width:600px){#chart{height:300px}.grid{grid-template-columns:1fr}}
-
+:root{--green:#00ed75;--panel:#080f0e;--line:#18372c;--muted:#91a99e}
+button,select,input{font:inherit}
+button{cursor:pointer}
+.app{min-height:100vh;display:grid;grid-template-columns:205px minmax(0,1fr) 370px;grid-template-rows:65px 1fr 48px}
+header{grid-column:1/4;display:flex;align-items:center;justify-content:space-between;padding:0 20px;border-bottom:1px solid var(--line);background:#050a09}
+.logo{font-size:21px;font-weight:900;letter-spacing:1px}
+.logo span{color:var(--green)}
+.topmarkets{display:flex;gap:8px;align-items:center}
+.topmarkets button,.time button{background:#0b1512;border:1px solid #244335;color:white;border-radius:8px;padding:9px 14px}
+.topmarkets button.active,.time button.active{border-color:var(--green);box-shadow:0 0 10px #00ed7544}
+.time{display:flex;gap:5px}
+.live{color:var(--green);font-weight:bold;font-size:12px}
+aside{background:#050b09;border-right:1px solid var(--line);padding:18px 12px}
+.brand{font-size:27px;font-weight:900;line-height:1.05;margin:8px 10px 5px}
+.brand small{display:block;font-size:12px;color:#a8b8b0;letter-spacing:2px;margin-top:6px}
+.menu{margin-top:28px}
+.menu div{padding:13px 10px;margin:5px 0;border-radius:7px;color:#c1d0c8;font-size:13px}
+.menu .active{background:linear-gradient(90deg,#08743f,#06331f);color:white;border:1px solid #00d86b}
+.pro{border:1px solid #665b27;border-radius:10px;padding:13px;margin-top:30px;color:#ffdb50;font-weight:bold}
+.asidebottom{margin-top:20px;border:1px solid var(--line);padding:12px;border-radius:9px;color:var(--green);font-size:12px}
+main{padding:14px;min-width:0}
+.right{padding:13px;border-left:1px solid var(--line);background:#050a09;display:flex;flex-direction:column;min-width:0}
+.card{background:linear-gradient(145deg,#0b1411,#070d0c);border:1px solid var(--line);border-radius:13px;padding:13px;margin-bottom:12px;min-width:0}
+.charthead{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.instrument{font-size:14px;font-weight:bold}
+.quote{color:var(--green);font-size:13px}
+.chart{height:335px;margin-top:12px;position:relative;background:#050a09;overflow:hidden}
+#liveChart{width:100%;height:100%}
+.chartlabel{position:absolute;top:8px;left:9px;color:#92a99c;font-size:10px;z-index:2;pointer-events:none;background:#050a09aa;padding:4px;border-radius:4px}
+.scan{width:100%;padding:16px 10px;border:1px solid var(--green);border-radius:12px;background:linear-gradient(90deg,#006d35,#00b957,#006d35);color:white;font-size:19px;font-weight:900;box-shadow:0 0 16px #00ed7544;margin:12px 0 5px}
+.scan small{display:block;font-size:11px;font-weight:normal;margin-top:5px}
+.resulthead{display:flex;justify-content:space-between;align-items:center;font-weight:bold;margin-bottom:12px}
+.signalgrid{display:grid;grid-template-columns:210px 1fr;gap:9px}
+.signal{border:1px solid #087d42;background:#062117;border-radius:12px;text-align:center;padding:15px}
+.buy{font-size:37px;font-weight:900;color:var(--green)}
+.high{color:#b9eacb;font-weight:bold}
+.prob{font-size:25px;font-weight:bold;margin:10px}
+.details{border:1px solid #365346;border-radius:10px;padding:9px}
+.detail{display:flex;justify-content:space-between;gap:8px;padding:7px 0;border-bottom:1px solid #26382f;font-size:12px}
+.detail:last-child{border:0}
+.explain{display:grid;grid-template-columns:1.3fr 1fr;gap:9px;margin-top:9px}
+.explain .card{margin:0}
+.explain h3{font-size:13px;color:#ffdc42;margin:0 0 9px}
+.explain p{font-size:11px;line-height:1.7;margin:5px 0;color:#d0ddd5}
+.assistanthead{display:flex;align-items:center;gap:10px;font-weight:bold;margin-bottom:15px}
+.robot{width:44px;height:44px;border-radius:50%;background:#073c35;border:1px solid var(--green);display:grid;place-items:center;font-size:24px}
+.online{color:var(--green);font-size:11px;margin-left:auto}
+.bubble{padding:13px;border-radius:13px;background:#111c22;border:1px solid #35464d;font-size:12px;line-height:1.7;margin:10px 0;overflow-wrap:anywhere}
+.bubble.ai{border-color:#315e42}
+.bubble strong{color:var(--green)}
+.bubble ul{padding-left:17px;margin:8px 0}
+.chatinput{display:flex;gap:6px;margin-top:auto;padding-top:12px}
+.chatinput input{min-width:0;flex:1;background:#101a1c;border:1px solid #33483e;border-radius:9px;padding:12px;color:white}
+.chatinput button{background:#00c96a;border:0;border-radius:9px;padding:0 16px;color:#00180c;font-weight:bold}
+.chatinput button:disabled{opacity:.5}
+footer{grid-column:1/4;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-around;font-size:12px;color:#d1e1d8;gap:10px;flex-wrap:wrap}
+footer b{color:var(--green)}
+@media(max-width:1050px){
+.app{grid-template-columns:165px minmax(0,1fr);grid-template-rows:65px auto auto 55px}
+header{grid-column:1/3;flex-wrap:wrap}
+.right{grid-column:2;grid-row:3;border-left:0;border-top:1px solid var(--line)}
+footer{grid-row:4}
+.signalgrid{grid-template-columns:160px 1fr}
+}
+@media(max-width:650px){
+.app{display:flex;flex-direction:column}
+header{min-height:105px;padding:10px;gap:9px;align-items:flex-start;flex-direction:column}
+.topmarkets{flex-wrap:wrap}
+.topmarkets button{padding:7px 10px}
+.time{display:flex;flex-wrap:wrap}
+.time button{padding:6px 8px;font-size:11px}
+aside{display:none}
+main{padding:9px}
+.right{border-top:1px solid var(--line);padding:10px}
+.chart{height:260px}
+.signalgrid{grid-template-columns:1fr}
+.signal{padding:10px}
+.buy{font-size:32px}
+.explain{grid-template-columns:1fr}
+footer{padding:12px;font-size:10px}
+}
 </style>
-
 </head>
 
 <body>
+<div class="app">
 
 <header>
+<div class="logo">UCUP <span>AI</span> TRADING</div>
 
-  <div class="logo">UCUP AI TRADING</div>
+<div class="topmarkets">
+<button class="active" data-symbol="XAU/USD" onclick="choose('XAU/USD',this)">🪙 XAUUSD Gold</button>
+<button data-symbol="BTC/USD" onclick="choose('BTC/USD',this)">₿ BTCUSD Bitcoin</button>
 
-  <div class="status">● SYSTEM ONLINE</div>
+<div class="time">
+<button data-interval="1min" onclick="chooseTime('1min',this)">M1</button>
+<button data-interval="5min" onclick="chooseTime('5min',this)">M5</button>
+<button class="active" data-interval="15min" onclick="chooseTime('15min',this)">M15</button>
+<button data-interval="30min" onclick="chooseTime('30min',this)">M30</button>
+<button data-interval="1h" onclick="chooseTime('1h',this)">H1</button>
+<button data-interval="4h" onclick="chooseTime('4h',this)">H4</button>
+<button data-interval="1day" onclick="chooseTime('1day',this)">D1</button>
+</div>
+</div>
 
+<div class="live" id="connectionStatus">● CONNECTING</div>
 </header>
 
+<aside>
+<div class="brand">📈 UCUP<small>AI TRADING</small></div>
+<div class="menu">
+<div class="active">⌂ &nbsp; Dashboard</div>
+<div>⌕ &nbsp; Smart Scanner</div>
+<div>◈ &nbsp; AI Analysis</div>
+<div>▣ &nbsp; Signal Center</div>
+<div>⬡ &nbsp; Risk Manager</div>
+<div>▦ &nbsp; Economic News</div>
+<div>▣ &nbsp; Portfolio</div>
+<div>▥ &nbsp; Performance</div>
+<div>☏ &nbsp; AI Assistant</div>
+</div>
+<div class="pro">👑 PRO PLAN<br><small style="color:white">Trading Intelligence</small></div>
+<div class="asidebottom">● Live Environment<br><span id="feedStatus" style="color:#a8b8b0">Menghubungkan market feed...</span></div>
+</aside>
+
 <main>
+<div class="card">
+<div class="charthead">
+<div class="instrument" id="instrumentName">🪙 XAUUSD ▾ &nbsp; M15 ▾</div>
+<div class="quote" id="livePrice">Live price: Loading...</div>
+</div>
 
-<section class="panel">
+<div class="chart">
+<div class="chartlabel" id="chartLabel">LIVE CANDLESTICK CHART</div>
+<div id="liveChart"></div>
+</div>
+<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:9px">
+<small id="marketMessage" style="color:#91a99e;font-size:11px">Mengambil data pasar...</small>
+<button onclick="loadMarket()" style="background:#0b1512;border:1px solid #244335;color:white;border-radius:7px;padding:7px 10px">↻ Refresh</button>
+</div>
+</div>
 
-  <h2>Market Selection</h2>
+<button class="scan" onclick="scan()">◎ &nbsp; SCAN MARKET
+<small>Tekan untuk memeriksa kondisi market saat ini</small>
+</button>
 
-  <div class="controls">
+<div class="card">
+<div class="resulthead"><span>🟢 Hasil Scan Terakhir</span><small id="scantime">Belum ada scan</small></div>
+<div class="signalgrid">
+<div class="signal">
+<div class="buy" id="signal">WAIT</div>
+<div class="high" id="signalLabel">Menunggu data market</div>
+<div class="prob" id="probability">—</div>
+<small>Probabilitas belum tersedia</small>
+</div>
 
-    <button class="market active" data-symbol="XAU/USD" onclick="choose(this)">GOLD</button>
+<div class="details">
+<div class="detail"><span>🪙 Instrumen</span><b id="detailAsset">XAUUSD</b></div>
+<div class="detail"><span>▦ Timeframe</span><b id="detailTime">M15</b></div>
+<div class="detail"><span>🎯 Entry Zone</span><b id="entry">—</b></div>
+<div class="detail"><span>🛑 Stop Loss</span><b id="stopLoss">—</b></div>
+<div class="detail"><span>🏆 Take Profit</span><b id="takeProfit">—</b></div>
+<div class="detail"><span>📊 Risk / Reward</span><b id="riskReward">—</b></div>
+<div class="detail"><span>🔒 Lot Aman</span><b>Belum dihitung</b></div>
+</div>
+</div>
 
-    <button class="market" data-symbol="EUR/USD" onclick="choose(this)">EUR/USD</button>
-
-    <button class="market" data-symbol="BTC/USD" onclick="choose(this)">BITCOIN</button>
-
-  </div>
-
-  <h2>Timeframe</h2>
-
-  <div class="controls">
-
-    <button class="time" data-interval="1min" onclick="chooseTime(this)">M1</button>
-
-    <button class="time" data-interval="5min" onclick="chooseTime(this)">M5</button>
-
-    <button class="time" data-interval="15min" onclick="chooseTime(this)">M15</button>
-
-    <button class="time" data-interval="30min" onclick="chooseTime(this)">M30</button>
-
-    <button class="time active" data-interval="1h" onclick="chooseTime(this)">H1</button>
-
-    <button class="time" data-interval="4h" onclick="chooseTime(this)">H4</button>
-
-    <button class="time" data-interval="1day" onclick="chooseTime(this)">D1</button>
-
-  </div>
-
-  <div class="price" id="currentPrice">Memuat harga...</div>
-
-  <div class="muted" id="currentSymbol">XAU/USD</div>
-
-  <div id="chart"></div>
-
-  <div id="marketStatus">Menghubungkan ke data pasar...</div>
-
-  <button onclick="loadMarket()">↻ REFRESH DATA</button>
-
-</section>
-
-<section class="panel">
-
-  <h2>Market Information</h2>
-
-  <div class="grid">
-
-    <div class="stat">
-
-      <small>Market</small>
-
-      <strong id="infoMarket">XAU/USD</strong>
-
-    </div>
-
-    <div class="stat">
-
-      <small>Timeframe</small>
-
-      <strong id="infoTime">H1</strong>
-
-    </div>
-
-    <div class="stat">
-
-      <small>Data Candle</small>
-
-      <strong id="infoCandles">-</strong>
-
-    </div>
-
-    <div class="stat">
-
-      <small>Status</small>
-
-      <strong id="infoStatus">Connecting</strong>
-
-    </div>
-
-  </div>
-
-</section>
-
-<section class="panel">
-
-  <h2>AI Market Scanner</h2>
-
-  <p class="muted">Analisis otomatis belum tersedia. Gunakan data grafik dan konsultasikan kondisi pasar dengan AI.</p>
-
-  <button onclick="scan()">ANALISIS MARKET</button>
-
-  <div id="scanResult" class="muted" style="margin-top:12px">
-
-    Menunggu analisis...
-
-  </div>
-
-</section>
-
-<section class="panel">
-
-  <h2>UCUP AI Assistant</h2>
-
-  <p class="muted">Tanyakan tentang Gold, Forex, Crypto, strategi trading, atau analisis teknikal.</p>
-
-  <div id="chatMessages">
-
-    <div class="message ai">UCUP AI: Halo! Saya siap membantu menjawab pertanyaan seputar trading.</div>
-
-  </div>
-
-  <input id="chatInput" type="text" placeholder="Tulis pertanyaan trading..." onkeydown="if(event.key==='Enter')chat()">
-
-  <button class="send" id="sendButton" onclick="chat()">KIRIM PESAN</button>
-
-</section>
-
+<div class="explain">
+<div class="card"><h3>💡 Mengapa Entry Dilakukan?</h3><p id="reason">Analisis akan tersedia setelah data market live terhubung.</p></div>
+<div class="card"><h3>🛡️ Risiko & Invalidasi</h3><p id="riskReason">Belum ada setup tervalidasi. Sistem akan memberikan status NO TRADE jika data tidak tersedia atau kondisi tidak memenuhi syarat.</p></div>
+</div>
+</div>
 </main>
 
+<section class="right">
+<div class="assistanthead">
+<div class="robot">🤖</div> UCUP AI Assistant
+<span class="online" id="aiStatus">● Online</span>
+</div>
+
+<div class="bubble">Halo! Saya <b>UCUP AI</b>. Saya siap membantu menjelaskan trading, analisis teknikal, price action, dan manajemen risiko.</div>
+
+<div class="bubble ai"><strong>UCUP AI</strong><br>Silakan tanyakan apa saja tentang trading. Saya siap membantu.</div>
+
+<div class="bubble" id="chatreply" style="display:none"></div>
+
+<div class="chatinput">
+<input id="question" placeholder="Tanyakan apa saja tentang trading..." onkeydown="if(event.key==='Enter')chat()">
+<button id="sendButton" onclick="chat()">➤</button>
+</div>
+</section>
+
 <footer>
-
-UCUP AI TRADING © 2026
-
+<span>▥ Equity: <b>$100.00</b></span>
+<span>Balance: $100.00</span>
+<span>Daily P/L: <b>+$0.00</b></span>
+<span>Drawdown: 0.00%</span>
+<span><b>🛡 Risk Engine: DEMO</b></span>
 </footer>
+</div>
 
 <script>
+let current='XAU/USD';
+let currentTime='15min';
+let currentTimeLabel='M15';
+let chart=null;
+let candleSeries=null;
+let marketData=[];
+let loadingMarket=false;
+let refreshTimer=null;
 
-let selectedSymbol = "XAU/USD";
-
-let selectedInterval = "1h";
-
-let chart;
-
-let candleSeries;
-
-let loadingMarket = false;
+const intervalLabels={
+'1min':'M1',
+'5min':'M5',
+'15min':'M15',
+'30min':'M30',
+'1h':'H1',
+'4h':'H4',
+'1day':'D1'
+};
 
 function initializeChart(){
+ const el=document.getElementById('liveChart');
 
-  const container = document.getElementById("chart");
+ if(typeof LightweightCharts==='undefined'){
+  document.getElementById('marketMessage').textContent='Library grafik gagal dimuat. Periksa koneksi internet.';
+  return;
+ }
 
-  chart = LightweightCharts.createChart(container,{
+ chart=LightweightCharts.createChart(el,{
+  width:el.clientWidth,
+  height:el.clientHeight,
+  layout:{
+   background:{color:'#050a09'},
+   textColor:'#91a99e'
+  },
+  grid:{
+   vertLines:{color:'#15221d'},
+   horzLines:{color:'#15221d'}
+  },
+  rightPriceScale:{borderColor:'#18372c'},
+  timeScale:{
+   borderColor:'#18372c',
+   timeVisible:true,
+   secondsVisible:false
+  },
+  crosshair:{mode:1}
+ });
 
-    width:container.clientWidth,
+ candleSeries=chart.addCandlestickSeries({
+  upColor:'#00d779',
+  downColor:'#ef5350',
+  borderUpColor:'#00d779',
+  borderDownColor:'#ef5350',
+  wickUpColor:'#00d779',
+  wickDownColor:'#ef5350'
+ });
 
-    height:container.clientHeight,
-
-    layout:{
-
-      background:{color:"#091510"},
-
-      textColor:"#91a99b"
-
-    },
-
-    grid:{
-
-      vertLines:{color:"#14271e"},
-
-      horzLines:{color:"#14271e"}
-
-    },
-
-    rightPriceScale:{
-
-      borderColor:"#244b37"
-
-    },
-
-    timeScale:{
-
-      borderColor:"#244b37",
-
-      timeVisible:true,
-
-      secondsVisible:false
-
-    },
-
-    crosshair:{
-
-      mode:1
-
-    }
-
-  });
-
-  candleSeries = chart.addCandlestickSeries({
-
-    upColor:"#13c985",
-
-    downColor:"#ef5350",
-
-    borderUpColor:"#13c985",
-
-    borderDownColor:"#ef5350",
-
-    wickUpColor:"#13c985",
-
-    wickDownColor:"#ef5350"
-
-  });
-
-  window.addEventListener("resize",()=>{
-
-    chart.applyOptions({
-
-      width:container.clientWidth
-
-    });
-
-  });
-
+ window.addEventListener('resize',()=>{
+  if(chart){
+   chart.applyOptions({width:el.clientWidth,height:el.clientHeight});
+  }
+ });
 }
 
-function choose(button){
-
-  document.querySelectorAll(".market").forEach(b=>b.classList.remove("active"));
-
-  button.classList.add("active");
-
-  selectedSymbol = button.dataset.symbol;
-
-  document.getElementById("currentSymbol").textContent=selectedSymbol;
-
-  document.getElementById("infoMarket").textContent=selectedSymbol;
-
-  loadMarket();
-
+function symbolName(symbol){
+ return symbol==='XAU/USD'?'XAUUSD':symbol.replace('/','');
 }
 
-function chooseTime(button){
+function choose(symbol,button){
+ current=symbol;
 
-  document.querySelectorAll(".time").forEach(b=>b.classList.remove("active"));
+ document.querySelectorAll('.topmarkets [data-symbol]').forEach(b=>{
+  b.classList.remove('active');
+ });
 
-  button.classList.add("active");
+ button.classList.add('active');
 
-  selectedInterval=button.dataset.interval;
+ updateInstrument();
+ resetScan();
+ loadMarket();
+}
 
-  document.getElementById("infoTime").textContent=button.textContent;
+function chooseTime(interval,button){
+ currentTime=interval;
+ currentTimeLabel=intervalLabels[interval]||interval;
 
-  loadMarket();
+ document.querySelectorAll('.time button').forEach(b=>{
+  b.classList.remove('active');
+ });
 
+ button.classList.add('active');
+
+ updateInstrument();
+ resetScan();
+ loadMarket();
+}
+
+function updateInstrument(){
+ const name=symbolName(current);
+ const emoji=current==='XAU/USD'?'🪙 ':'₿ ';
+
+ document.getElementById('instrumentName').textContent=
+  emoji+name+' ▾  '+currentTimeLabel+' ▾';
+
+ document.getElementById('detailAsset').textContent=name;
+ document.getElementById('detailTime').textContent=currentTimeLabel;
+}
+
+function resetScan(){
+ document.getElementById('signal').textContent='WAIT';
+ document.getElementById('signalLabel').textContent='Menunggu scan baru';
+ document.getElementById('probability').textContent='—';
+ document.getElementById('entry').textContent='—';
+ document.getElementById('stopLoss').textContent='—';
+ document.getElementById('takeProfit').textContent='—';
+ document.getElementById('riskReward').textContent='—';
+ document.getElementById('reason').textContent='Lakukan scan setelah data market tersedia.';
 }
 
 async function loadMarket(){
+ if(loadingMarket)return;
 
-  if(loadingMarket)return;
+ if(!candleSeries){
+  document.getElementById('marketMessage').textContent='Grafik belum siap.';
+  return;
+ }
 
-  loadingMarket=true;
+ loadingMarket=true;
 
-  const status=document.getElementById("marketStatus");
+ const requestedSymbol=current;
+ const requestedTime=currentTime;
 
-  const infoStatus=document.getElementById("infoStatus");
+ document.getElementById('marketMessage').textContent='Mengambil data pasar...';
 
-  status.textContent="Mengambil data pasar...";
+ try{
+  const url='/api/market?symbol='+encodeURIComponent(requestedSymbol)+
+   '&interval='+encodeURIComponent(requestedTime);
 
-  infoStatus.textContent="Loading";
+  const response=await fetch(url,{cache:'no-store'});
+  const result=await response.json();
 
-  try{
-
-    const url="/api/market?symbol="+encodeURIComponent(selectedSymbol)
-
-      +"&interval="+encodeURIComponent(selectedInterval);
-
-    const response=await fetch(url);
-
-    const result=await response.json();
-
-    if(!response.ok || !result.success){
-
-      throw new Error(result.error || "Gagal mengambil data pasar");
-
-    }
-
-    const values=result.data.values;
-
-    if(!Array.isArray(values) || values.length===0){
-
-      throw new Error("Data candle tidak tersedia");
-
-    }
-
-    const candles=values.map(item=>{
-
-      const dateString=item.datetime.replace(" ","T");
-
-      const timestamp=Math.floor(Date.parse(dateString+"Z")/1000);
-
-      return{
-
-        time:timestamp,
-
-        open:Number(item.open),
-
-        high:Number(item.high),
-
-        low:Number(item.low),
-
-        close:Number(item.close)
-
-      };
-
-    }).filter(item=>
-
-      Number.isFinite(item.time) &&
-
-      Number.isFinite(item.open) &&
-
-      Number.isFinite(item.high) &&
-
-      Number.isFinite(item.low) &&
-
-      Number.isFinite(item.close)
-
-    ).sort((a,b)=>a.time-b.time);
-
-    if(candles.length===0){
-
-      throw new Error("Data candle tidak valid");
-
-    }
-
-    candleSeries.setData(candles);
-
-    chart.timeScale().fitContent();
-
-    const latest=candles[candles.length-1];
-
-    document.getElementById("currentPrice").textContent=
-
-      latest.close.toLocaleString("en-US",{
-
-        minimumFractionDigits:2,
-
-        maximumFractionDigits:5
-
-      });
-
-    document.getElementById("infoCandles").textContent=candles.length;
-
-    document.getElementById("infoStatus").textContent="Connected";
-
-    status.textContent="● Data berhasil diperbarui";
-
-  }catch(error){
-
-    status.textContent="Gagal: "+error.message;
-
-    infoStatus.textContent="Error";
-
-  }finally{
-
-    loadingMarket=false;
-
+  if(!response.ok || !result.success){
+   throw new Error(result.error||'Gagal mengambil data pasar');
   }
 
+  if(requestedSymbol!==current || requestedTime!==currentTime){
+   return;
+  }
+
+  const values=result.data&&result.data.values;
+
+  if(!Array.isArray(values)||values.length===0){
+   throw new Error('Data candle tidak tersedia');
+  }
+
+  const candles=values.map(item=>{
+   const dateString=String(item.datetime).replace(' ','T');
+   const timestamp=Math.floor(Date.parse(dateString+'Z')/1000);
+
+   return{
+    time:timestamp,
+    open:Number(item.open),
+    high:Number(item.high),
+    low:Number(item.low),
+    close:Number(item.close)
+   };
+  }).filter(item=>
+   Number.isFinite(item.time)&&
+   Number.isFinite(item.open)&&
+   Number.isFinite(item.high)&&
+   Number.isFinite(item.low)&&
+   Number.isFinite(item.close)
+  ).sort((a,b)=>a.time-b.time);
+
+  if(!candles.length){
+   throw new Error('Format data candle tidak valid');
+  }
+
+  const uniqueCandles=[];
+  const seen=new Set();
+
+  candles.forEach(c=>{
+   if(!seen.has(c.time)){
+    seen.add(c.time);
+    uniqueCandles.push(c);
+   }
+  });
+
+  marketData=uniqueCandles;
+  candleSeries.setData(marketData);
+  chart.timeScale().fitContent();
+
+  const latest=marketData[marketData.length-1];
+
+  document.getElementById('livePrice').textContent=
+   'Live price: '+latest.close.toLocaleString('en-US',{
+    minimumFractionDigits:2,
+    maximumFractionDigits:5
+   });
+
+  document.getElementById('marketMessage').textContent=
+   '● Data berhasil diperbarui · '+marketData.length+' candle';
+
+  document.getElementById('connectionStatus').textContent='● MARKET CONNECTED';
+  document.getElementById('feedStatus').textContent='Market feed terhubung';
+  document.getElementById('chartLabel').textContent=
+   'LIVE DATA · '+symbolName(current)+' · '+currentTimeLabel;
+
+ }catch(error){
+  document.getElementById('marketMessage').textContent='Gagal: '+error.message;
+  document.getElementById('connectionStatus').textContent='● MARKET ERROR';
+  document.getElementById('feedStatus').textContent='Koneksi market bermasalah';
+  document.getElementById('chartLabel').textContent='DATA MARKET TIDAK TERSEDIA';
+ }finally{
+  loadingMarket=false;
+ }
 }
 
 function scan(){
+ document.getElementById('scantime').textContent=
+  new Date().toLocaleString('id-ID');
 
-  document.getElementById("scanResult").textContent=
+ if(marketData.length<20){
+  document.getElementById('signal').textContent='WAIT';
+  document.getElementById('signalLabel').textContent='Data belum cukup';
+  document.getElementById('probability').textContent='—';
+  document.getElementById('reason').textContent=
+   'Data market belum cukup untuk analisis. Pastikan grafik berhasil memuat candle.';
+  alert('SCAN: NO TRADE. Data market belum cukup atau belum tersedia.');
+  return;
+ }
 
-    "Scanner teknikal otomatis belum diaktifkan. Grafik sudah terhubung ke data pasar, tetapi sistem belum menghitung sinyal BUY atau SELL. Jangan gunakan sinyal yang belum tervalidasi untuk mengambil keputusan trading.";
+ const closes=marketData.map(c=>c.close);
 
+ function average(arr){
+  return arr.reduce((sum,value)=>sum+value,0)/arr.length;
+ }
+
+ const recent=closes.slice(-10);
+ const previous=closes.slice(-20,-10);
+ const recentAvg=average(recent);
+ const previousAvg=average(previous);
+ const last=closes[closes.length-1];
+
+ let direction='WAIT';
+ let explanation='Arah harga belum menunjukkan kondisi yang cukup jelas.';
+
+ if(recentAvg>previousAvg && last>recentAvg){
+  direction='BUY';
+  explanation='Rata-rata harga 10 candle terakhir berada di atas rata-rata 10 candle sebelumnya dan harga terakhir berada di atas rata-rata terbaru. Ini menunjukkan kecenderungan naik sederhana, bukan sinyal terkonfirmasi.';
+ }else if(recentAvg<previousAvg && last<recentAvg){
+  direction='SELL';
+  explanation='Rata-rata harga 10 candle terakhir berada di bawah rata-rata 10 candle sebelumnya dan harga terakhir berada di bawah rata-rata terbaru. Ini menunjukkan kecenderungan turun sederhana, bukan sinyal terkonfirmasi.';
+ }
+
+ document.getElementById('signal').textContent=direction;
+ document.getElementById('signalLabel').textContent=
+  direction==='WAIT'?'Belum ada arah dominan':'Indikasi tren sederhana';
+
+ document.getElementById('probability').textContent='—';
+ document.getElementById('entry').textContent='—';
+ document.getElementById('stopLoss').textContent='—';
+ document.getElementById('takeProfit').textContent='—';
+ document.getElementById('riskReward').textContent='—';
+
+ document.getElementById('reason').textContent=
+  explanation+' Sistem ini belum menghitung entry, stop loss, take profit, atau probabilitas.';
+
+ document.getElementById('riskReason').textContent=
+  'Jangan gunakan kecenderungan sederhana ini sebagai sinyal transaksi otomatis. Periksa konfirmasi teknikal dan risiko sebelum mengambil keputusan.';
+
+ alert('SCAN SELESAI: '+direction+'. Periksa penjelasan hasil scan sebelum mengambil keputusan.');
+}
+
+function addChatMessage(text,isUser){
+ const r=document.getElementById('chatreply');
+ r.style.display='block';
+
+ const label=isUser?'ANDA':'UCUP AI';
+ const color=isUser?'#d1e1d8':'#00ed75';
+
+ const wrapper=document.createElement('div');
+ wrapper.style.marginBottom='12px';
+
+ const heading=document.createElement('b');
+ heading.style.color=color;
+ heading.textContent=label;
+
+ const content=document.createElement('div');
+ content.style.whiteSpace='pre-wrap';
+ content.textContent=text;
+
+ wrapper.appendChild(heading);
+ wrapper.appendChild(document.createElement('br'));
+ wrapper.appendChild(content);
+
+ r.appendChild(wrapper);
+ r.scrollIntoView({behavior:'smooth',block:'nearest'});
 }
 
 async function chat(){
+ const input=document.getElementById('question');
+ const button=document.getElementById('sendButton');
+ const q=input.value.trim();
 
-  const input=document.getElementById("chatInput");
+ if(!q)return;
 
-  const button=document.getElementById("sendButton");
+ addChatMessage(q,true);
+ input.value='';
 
-  const messages=document.getElementById("chatMessages");
+ button.disabled=true;
+ button.textContent='...';
 
-  const message=input.value.trim();
+ const waiting=document.createElement('div');
+ waiting.className='bubble ai';
+ waiting.textContent='UCUP AI sedang berpikir...';
 
-  if(!message)return;
+ const reply=document.getElementById('chatreply');
+ reply.style.display='block';
+ reply.appendChild(waiting);
 
-  messages.innerHTML+=
-
-    '<div class="message user"><b>ANDA:</b> '+escapeHTML(message)+'</div>';
-
-  input.value="";
-
-  button.disabled=true;
-
-  button.textContent="MEMPROSES...";
-
-  const loading=document.createElement("div");
-
-  loading.className="message ai";
-
-  loading.textContent="UCUP AI sedang berpikir...";
-
-  messages.appendChild(loading);
-
-  messages.scrollTop=messages.scrollHeight;
-
-  try{
-
-    const response=await fetch("/api/chat",{
-
-      method:"POST",
-
-      headers:{
-
-        "Content-Type":"application/json"
-
-      },
-
-      body:JSON.stringify({
-
-        message:message
-
-      })
-
-    });
-
-    const result=await response.json();
-
-    if(!response.ok){
-
-      throw new Error(result.error || "Koneksi AI gagal");
-
-    }
-
-    loading.textContent="UCUP AI: "+(
-
-      result.reply || result.response || result.message || "AI tidak memberikan jawaban."
-
-    );
-
-  }catch(error){
-
-    loading.textContent="UCUP AI: "+error.message;
-
-  }finally{
-
-    button.disabled=false;
-
-    button.textContent="KIRIM PESAN";
-
-    messages.scrollTop=messages.scrollHeight;
-
-  }
-
-}
-
-function escapeHTML(text){
-
-  return text.replace(/[&<>"']/g,function(char){
-
-    return{
-
-      "&":"&amp;",
-
-      "<":"&lt;",
-
-      ">":"&gt;",
-
-      '"':"&quot;",
-
-      "'":"&#039;"
-
-    }[char];
-
+ try{
+  const response=await fetch('/api/chat',{
+   method:'POST',
+   headers:{'Content-Type':'application/json'},
+   body:JSON.stringify({message:q})
   });
 
+  const result=await response.json();
+
+  if(!response.ok){
+   throw new Error(result.error||'Koneksi AI gagal');
+  }
+
+  const answer=result.reply||result.response||result.message;
+
+  if(!answer){
+   throw new Error('AI tidak memberikan jawaban.');
+  }
+
+  waiting.textContent='UCUP AI: '+answer;
+
+ }catch(error){
+  waiting.textContent='UCUP AI: '+error.message;
+ }finally{
+  button.disabled=false;
+  button.textContent='➤';
+  reply.scrollTop=reply.scrollHeight;
+ }
 }
 
 initializeChart();
-
+updateInstrument();
 loadMarket();
 
-setInterval(loadMarket,300000);
-
+refreshTimer=setInterval(()=>{
+ loadMarket();
+},300000);
 </script>
-
 </body>
-
 </html>
