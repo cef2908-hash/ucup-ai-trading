@@ -56,13 +56,14 @@ main{padding:14px;min-width:0}
 .assistanthead{display:flex;align-items:center;gap:10px;font-weight:bold;margin-bottom:15px}
 .robot{width:44px;height:44px;border-radius:50%;background:#073c35;border:1px solid var(--green);display:grid;place-items:center;font-size:24px}
 .online{color:var(--green);font-size:11px;margin-left:auto}
-.bubble{padding:13px;border-radius:13px;background:#111c22;border:1px solid #35464d;font-size:12px;line-height:1.7;margin:10px 0}
+.bubble{padding:13px;border-radius:13px;background:#111c22;border:1px solid #35464d;font-size:12px;line-height:1.7;margin:10px 0;overflow-wrap:anywhere}
 .bubble.ai{border-color:#315e42}
 .bubble strong{color:var(--green)}
 .bubble ul{padding-left:17px;margin:8px 0}
 .chatinput{display:flex;gap:6px;margin-top:auto;padding-top:12px}
 .chatinput input{min-width:0;flex:1;background:#101a1c;border:1px solid #33483e;border-radius:9px;padding:12px;color:white}
 .chatinput button{background:#00c96a;border:0;border-radius:9px;padding:0 16px;color:#00180c;font-weight:bold}
+.chatinput button:disabled{opacity:.5;cursor:wait}
 footer{grid-column:1/4;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-around;font-size:12px;color:#d1e1d8;gap:10px;flex-wrap:wrap}
 footer b{color:var(--green)}
 @media(max-width:1050px){
@@ -80,7 +81,7 @@ header{min-height:105px;padding:10px;gap:9px;align-items:flex-start;flex-directi
 .time{display:none}
 aside{display:none}
 main{padding:9px}
-.right{border-top:1px solid var(--line);padding:10px}
+.right{border-top:1px solid var(--line);padding:10px;min-height:360px}
 .chart{height:240px}
 .signalgrid{grid-template-columns:1fr}
 .signal{padding:10px}
@@ -101,7 +102,7 @@ footer{padding:12px;font-size:10px}
 <button>M1</button><button>M5</button><button class="active">M15</button><button>M30</button><button>H1</button><button>H4</button><button>D1</button>
 </div>
 </div>
-<div class="live">● DEMO MODE</div>
+<div class="live">● AI CONNECTED · DEMO MODE</div>
 </header>
 
 <aside>
@@ -169,13 +170,13 @@ footer{padding:12px;font-size:10px}
 </main>
 
 <section class="right">
-<div class="assistanthead"><div class="robot">🤖</div> UCUP AI Assistant <span class="online">● Demo</span></div>
+<div class="assistanthead"><div class="robot">🤖</div> UCUP AI Assistant <span class="online">● Online</span></div>
 <div class="bubble">Halo! Saya <b>UCUP AI</b>. Saya siap membantu menjelaskan trading, analisis teknikal, price action, dan manajemen risiko.</div>
-<div class="bubble ai"><strong>UCUP AI</strong><br>Silakan tanyakan apa saja tentang trading. Analisis sinyal real-time akan aktif setelah koneksi AI dan market tersedia.</div>
+<div class="bubble ai"><strong>UCUP AI</strong><br>Silakan tanyakan apa saja tentang trading. Saya dapat membantu edukasi dan menjawab pertanyaanmu. Data market live belum terhubung.</div>
 <div class="bubble" id="chatreply" style="display:none"></div>
 <div class="chatinput">
-<input id="question" placeholder="Tanyakan apa saja tentang trading...">
-<button onclick="chat()">➤</button>
+<input id="question" placeholder="Tanyakan apa saja tentang trading..." onkeydown="if(event.key==='Enter')chat()">
+<button id="sendButton" onclick="chat()">➤</button>
 </div>
 </section>
 
@@ -187,28 +188,76 @@ footer{padding:12px;font-size:10px}
 <span><b>🛡 Risk Engine: DEMO</b></span>
 </footer>
 </div>
+
 <script>
 let current='XAUUSD';
+
 function choose(a,b){
 current=a;
 document.querySelectorAll('.topmarkets button').forEach(x=>x.classList.remove('active'));
 b.classList.add('active');
-document.getElementById('instrumentName').innerText=(a==='XAUUSD'?'🪙 ':'₿ ')+a+' ▾  M15 ▾';
+document.getElementById('instrumentName').innerText=(a==='XAUUSD'?'🪙 ':'₿ ')+a+' ▾ M15 ▾';
 document.getElementById('detailAsset').innerText=a;
 }
+
 function scan(){
 document.getElementById('signal').innerText='WAIT';
 document.getElementById('scantime').innerText=new Date().toLocaleString('id-ID');
 document.getElementById('reason').innerText='Data harga live belum terhubung. Sistem tidak akan mengarang arah tren, pola candle, zona entry, atau probabilitas.';
-alert('SCAN SELESAI: NO TRADE. Hubungkan data market live untuk analisis valid.');
+alert('SCAN SELESAI: NO TRADE. Data market live belum terhubung.');
 }
-function chat(){
-let q=document.getElementById('question').value.trim();
+
+async function chat(){
+const input=document.getElementById('question');
+const q=input.value.trim();
 if(!q)return;
-let r=document.getElementById('chatreply');
+
+const r=document.getElementById('chatreply');
+const btn=document.getElementById('sendButton');
+
 r.style.display='block';
-r.innerHTML='<b style="color:#00ed75">UCUP AI</b><br>Pertanyaan diterima: '+q.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))+'<br><br>Mesin AI belum terhubung. Integrasi AI akan ditambahkan pada tahap backend.';
-document.getElementById('question').value='';
+r.textContent='UCUP AI sedang berpikir...';
+btn.disabled=true;
+input.disabled=true;
+input.value='';
+
+try{
+const response=await fetch('/api/chat',{
+method:'POST',
+headers:{'Content-Type':'application/json'},
+body:JSON.stringify({
+message:q,
+market:current
+})
+});
+
+const data=await response.json();
+
+if(!response.ok){
+throw new Error(data.error||'Gagal menghubungi AI');
+}
+
+const safeReply=String(data.reply||'Belum ada jawaban.')
+.replace(/[&<>"']/g,function(c){
+return {
+'&':'&amp;',
+'<':'&lt;',
+'>':'&gt;',
+'"':'&quot;',
+"'":'&#39;'
+}[c];
+})
+.replace(/\n/g,'<br>');
+
+r.innerHTML='<strong>UCUP AI</strong><br>'+safeReply;
+
+}catch(error){
+r.textContent='Maaf, UCUP AI belum dapat dihubungi. '+error.message;
+}finally{
+btn.disabled=false;
+input.disabled=false;
+input.focus();
+}
 }
 </script>
 </body>
