@@ -1,0 +1,215 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#030807">
+<title>UCUP AI TRADING</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#030807;color:#edf7f3;font-family:Arial,sans-serif}
+:root{--green:#00ed75;--panel:#080f0e;--line:#18372c;--muted:#91a99e}
+button,select,input{font:inherit}
+button{cursor:pointer}
+.app{min-height:100vh;display:grid;grid-template-columns:205px minmax(0,1fr) 370px;grid-template-rows:65px 1fr 48px}
+header{grid-column:1/4;display:flex;align-items:center;justify-content:space-between;padding:0 20px;border-bottom:1px solid var(--line);background:#050a09}
+.logo{font-size:21px;font-weight:900;letter-spacing:1px}
+.logo span{color:var(--green)}
+.topmarkets{display:flex;gap:8px;align-items:center}
+.topmarkets button,.time button{background:#0b1512;border:1px solid #244335;color:white;border-radius:8px;padding:9px 14px}
+.topmarkets button.active,.time button.active{border-color:var(--green);box-shadow:0 0 10px #00ed7544}
+.time{display:flex;gap:5px}
+.live{color:var(--green);font-weight:bold;font-size:12px}
+aside{background:#050b09;border-right:1px solid var(--line);padding:18px 12px}
+.brand{font-size:27px;font-weight:900;line-height:1.05;margin:8px 10px 5px}
+.brand small{display:block;font-size:12px;color:#a8b8b0;letter-spacing:2px;margin-top:6px}
+.menu{margin-top:28px}
+.menu div{padding:13px 10px;margin:5px 0;border-radius:7px;color:#c1d0c8;font-size:13px}
+.menu .active{background:linear-gradient(90deg,#08743f,#06331f);color:white;border:1px solid #00d86b}
+.pro{border:1px solid #665b27;border-radius:10px;padding:13px;margin-top:30px;color:#ffdb50;font-weight:bold}
+.asidebottom{margin-top:20px;border:1px solid var(--line);padding:12px;border-radius:9px;color:var(--green);font-size:12px}
+main{padding:14px;min-width:0}
+.right{padding:13px;border-left:1px solid var(--line);background:#050a09;display:flex;flex-direction:column;min-width:0}
+.card{background:linear-gradient(145deg,#0b1411,#070d0c);border:1px solid var(--line);border-radius:13px;padding:13px;margin-bottom:12px;min-width:0}
+.charthead{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.instrument{font-size:14px;font-weight:bold}
+.quote{color:var(--green);font-size:13px}
+.chart{height:335px;margin-top:12px;position:relative;background-color:#050a09;background-image:linear-gradient(#15221d 1px,transparent 1px),linear-gradient(90deg,#15221d 1px,transparent 1px);background-size:50px 52px;overflow:hidden}
+.chart svg{width:100%;height:100%}
+.chartlabel{position:absolute;top:8px;left:9px;color:#92a99c;font-size:10px}
+.scan{width:100%;padding:16px 10px;border:1px solid var(--green);border-radius:12px;background:linear-gradient(90deg,#006d35,#00b957,#006d35);color:white;font-size:19px;font-weight:900;box-shadow:0 0 16px #00ed7544;margin:12px 0 5px}
+.scan small{display:block;font-size:11px;font-weight:normal;margin-top:5px}
+.resulthead{display:flex;justify-content:space-between;align-items:center;font-weight:bold;margin-bottom:12px}
+.signalgrid{display:grid;grid-template-columns:210px 1fr;gap:9px}
+.signal{border:1px solid #087d42;background:#062117;border-radius:12px;text-align:center;padding:15px}
+.buy{font-size:37px;font-weight:900;color:var(--green)}
+.high{color:#b9eacb;font-weight:bold}
+.prob{font-size:25px;font-weight:bold;margin:10px}
+.details{border:1px solid #365346;border-radius:10px;padding:9px}
+.detail{display:flex;justify-content:space-between;gap:8px;padding:7px 0;border-bottom:1px solid #26382f;font-size:12px}
+.detail:last-child{border:0}
+.explain{display:grid;grid-template-columns:1.3fr 1fr;gap:9px;margin-top:9px}
+.explain .card{margin:0}
+.explain h3{font-size:13px;color:#ffdc42;margin:0 0 9px}
+.explain p{font-size:11px;line-height:1.7;margin:5px 0;color:#d0ddd5}
+.assistanthead{display:flex;align-items:center;gap:10px;font-weight:bold;margin-bottom:15px}
+.robot{width:44px;height:44px;border-radius:50%;background:#073c35;border:1px solid var(--green);display:grid;place-items:center;font-size:24px}
+.online{color:var(--green);font-size:11px;margin-left:auto}
+.bubble{padding:13px;border-radius:13px;background:#111c22;border:1px solid #35464d;font-size:12px;line-height:1.7;margin:10px 0}
+.bubble.ai{border-color:#315e42}
+.bubble strong{color:var(--green)}
+.bubble ul{padding-left:17px;margin:8px 0}
+.chatinput{display:flex;gap:6px;margin-top:auto;padding-top:12px}
+.chatinput input{min-width:0;flex:1;background:#101a1c;border:1px solid #33483e;border-radius:9px;padding:12px;color:white}
+.chatinput button{background:#00c96a;border:0;border-radius:9px;padding:0 16px;color:#00180c;font-weight:bold}
+footer{grid-column:1/4;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-around;font-size:12px;color:#d1e1d8;gap:10px;flex-wrap:wrap}
+footer b{color:var(--green)}
+@media(max-width:1050px){
+.app{grid-template-columns:165px minmax(0,1fr);grid-template-rows:65px auto auto 55px}
+header{grid-column:1/3;flex-wrap:wrap}
+.right{grid-column:2;grid-row:3;border-left:0;border-top:1px solid var(--line)}
+footer{grid-row:4}
+.signalgrid{grid-template-columns:160px 1fr}
+}
+@media(max-width:650px){
+.app{display:flex;flex-direction:column}
+header{min-height:105px;padding:10px;gap:9px;align-items:flex-start;flex-direction:column}
+.topmarkets{flex-wrap:wrap}
+.topmarkets button{padding:7px 10px}
+.time{display:none}
+aside{display:none}
+main{padding:9px}
+.right{border-top:1px solid var(--line);padding:10px}
+.chart{height:240px}
+.signalgrid{grid-template-columns:1fr}
+.signal{padding:10px}
+.buy{font-size:32px}
+.explain{grid-template-columns:1fr}
+footer{padding:12px;font-size:10px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+<div class="logo">UCUP <span>AI</span> TRADING</div>
+<div class="topmarkets">
+<button class="active" onclick="choose('XAUUSD',this)">🪙 XAUUSD Gold</button>
+<button onclick="choose('BTCUSD',this)">₿ BTCUSD Bitcoin</button>
+<div class="time">
+<button>M1</button><button>M5</button><button class="active">M15</button><button>M30</button><button>H1</button><button>H4</button><button>D1</button>
+</div>
+</div>
+<div class="live">● DEMO MODE</div>
+</header>
+
+<aside>
+<div class="brand">📈 UCUP<small>AI TRADING</small></div>
+<div class="menu">
+<div class="active">⌂ &nbsp; Dashboard</div>
+<div>⌕ &nbsp; Smart Scanner</div>
+<div>◈ &nbsp; AI Analysis</div>
+<div>▣ &nbsp; Signal Center</div>
+<div>⬡ &nbsp; Risk Manager</div>
+<div>▦ &nbsp; Economic News</div>
+<div>▣ &nbsp; Portfolio</div>
+<div>▥ &nbsp; Performance</div>
+<div>☏ &nbsp; AI Assistant</div>
+</div>
+<div class="pro">👑 PRO PLAN<br><small style="color:white">Trading Intelligence</small></div>
+<div class="asidebottom">● Demo Environment<br><span style="color:#a8b8b0">Market feed belum terhubung</span></div>
+</aside>
+
+<main>
+<div class="card">
+<div class="charthead">
+<div class="instrument" id="instrumentName">🪙 XAUUSD ▾ &nbsp; M15 ▾</div>
+<div class="quote">Live price: Not connected</div>
+</div>
+<div class="chart">
+<div class="chartlabel">DEMO CHART · ILUSTRASI, BUKAN HARGA LIVE</div>
+<svg viewBox="0 0 900 340" preserveAspectRatio="none">
+<g stroke="#00d6a0" stroke-width="1.5">
+<path d="M20 210V160M32 220V145M50 190V125M68 205V155M86 230V170M105 245V190M125 220V165M145 245V185M165 270V210M185 280V220M205 250V190M225 220V160M245 230V170M265 195V140M285 205V150M305 220V170M325 240V180M345 230V165M365 210V145M385 230V170M405 215V155M425 190V125M445 210V145M465 190V120M485 205V140M505 185V115M525 165V100M545 190V125M565 160V95M585 145V80M605 165V100M625 135V70M645 150V85M665 120V55M685 140V75M705 110V45M725 130V65M745 100V35M765 115V50M785 90V30M805 105V40M825 80V20M845 95V35M865 65V15"/>
+</g>
+<g fill="#00d779">
+<rect x="16" y="175" width="8" height="25"/><rect x="46" y="145" width="8" height="29"/><rect x="82" y="180" width="8" height="32"/><rect x="121" y="180" width="8" height="28"/><rect x="161" y="225" width="8" height="30"/><rect x="201" y="215" width="8" height="24"/><rect x="241" y="175" width="8" height="25"/><rect x="281" y="165" width="8" height="23"/><rect x="321" y="195" width="8" height="30"/><rect x="361" y="170" width="8" height="27"/><rect x="401" y="170" width="8" height="25"/><rect x="441" y="150" width="8" height="28"/><rect x="481" y="150" width="8" height="27"/><rect x="521" y="120" width="8" height="32"/><rect x="561" y="115" width="8" height="25"/><rect x="601" y="110" width="8" height="28"/><rect x="641" y="95" width="8" height="27"/><rect x="681" y="85" width="8" height="26"/><rect x="721" y="75" width="8" height="27"/><rect x="761" y="65" width="8" height="25"/><rect x="801" y="50" width="8" height="25"/><rect x="841" y="40" width="8" height="22"/>
+</g>
+</svg>
+</div>
+</div>
+
+<button class="scan" onclick="scan()">◎ &nbsp; SCAN MARKET<small>Tekan untuk memeriksa kondisi market saat ini</small></button>
+
+<div class="card">
+<div class="resulthead"><span>🟢 Hasil Scan Terakhir</span><small id="scantime">Belum ada scan</small></div>
+<div class="signalgrid">
+<div class="signal">
+<div class="buy" id="signal">WAIT</div>
+<div class="high">Menunggu data market</div>
+<div class="prob">—</div>
+<small>Probabilitas belum tersedia</small>
+</div>
+<div class="details">
+<div class="detail"><span>🪙 Instrumen</span><b id="detailAsset">XAUUSD</b></div>
+<div class="detail"><span>▦ Timeframe</span><b>M15</b></div>
+<div class="detail"><span>🎯 Entry Zone</span><b>—</b></div>
+<div class="detail"><span>🛑 Stop Loss</span><b>—</b></div>
+<div class="detail"><span>🏆 Take Profit</span><b>—</b></div>
+<div class="detail"><span>📊 Risk / Reward</span><b>—</b></div>
+<div class="detail"><span>🔒 Lot Aman</span><b>Belum dihitung</b></div>
+</div>
+</div>
+<div class="explain">
+<div class="card"><h3>💡 Mengapa Entry Dilakukan?</h3><p id="reason">Analisis akan tersedia setelah data market live terhubung.</p></div>
+<div class="card"><h3>🛡️ Risiko & Invalidasi</h3><p>Belum ada setup tervalidasi. Sistem akan memberikan status NO TRADE jika data tidak tersedia atau kondisi tidak memenuhi syarat.</p></div>
+</div>
+</div>
+</main>
+
+<section class="right">
+<div class="assistanthead"><div class="robot">🤖</div> UCUP AI Assistant <span class="online">● Demo</span></div>
+<div class="bubble">Halo! Saya <b>UCUP AI</b>. Saya siap membantu menjelaskan trading, analisis teknikal, price action, dan manajemen risiko.</div>
+<div class="bubble ai"><strong>UCUP AI</strong><br>Silakan tanyakan apa saja tentang trading. Analisis sinyal real-time akan aktif setelah koneksi AI dan market tersedia.</div>
+<div class="bubble" id="chatreply" style="display:none"></div>
+<div class="chatinput">
+<input id="question" placeholder="Tanyakan apa saja tentang trading...">
+<button onclick="chat()">➤</button>
+</div>
+</section>
+
+<footer>
+<span>▥ Equity: <b>$100.00</b></span>
+<span>Balance: $100.00</span>
+<span>Daily P/L: <b>+$0.00</b></span>
+<span>Drawdown: 0.00%</span>
+<span><b>🛡 Risk Engine: DEMO</b></span>
+</footer>
+</div>
+<script>
+let current='XAUUSD';
+function choose(a,b){
+current=a;
+document.querySelectorAll('.topmarkets button').forEach(x=>x.classList.remove('active'));
+b.classList.add('active');
+document.getElementById('instrumentName').innerText=(a==='XAUUSD'?'🪙 ':'₿ ')+a+' ▾  M15 ▾';
+document.getElementById('detailAsset').innerText=a;
+}
+function scan(){
+document.getElementById('signal').innerText='WAIT';
+document.getElementById('scantime').innerText=new Date().toLocaleString('id-ID');
+document.getElementById('reason').innerText='Data harga live belum terhubung. Sistem tidak akan mengarang arah tren, pola candle, zona entry, atau probabilitas.';
+alert('SCAN SELESAI: NO TRADE. Hubungkan data market live untuk analisis valid.');
+}
+function chat(){
+let q=document.getElementById('question').value.trim();
+if(!q)return;
+let r=document.getElementById('chatreply');
+r.style.display='block';
+r.innerHTML='<b style="color:#00ed75">UCUP AI</b><br>Pertanyaan diterima: '+q.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))+'<br><br>Mesin AI belum terhubung. Integrasi AI akan ditambahkan pada tahap backend.';
+document.getElementById('question').value='';
+}
+</script>
+</body>
+</html>
