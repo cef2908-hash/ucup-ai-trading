@@ -1,41 +1,77 @@
 
-module.exports = async (req, res) => {
-  if (req.method !== 'POST') {
-    return res.status(405).json({ error: 'Metode tidak diizinkan.' });
+module.exports = async function handler(req, res) {
+  if (req.method !== "POST") {
+    return res.status(405).json({
+      error: "Method not allowed"
+    });
   }
 
   try {
-    const { message, market = 'XAUUSD' } = req.body || {};
+    const apiKey = process.env.GEMINI_API_KEY;
 
-    if (!message || typeof message !== 'string') {
-      return res.status(400).json({ error: 'Pesan tidak boleh kosong.' });
+    if (!apiKey) {
+      return res.status(500).json({
+        error: "GEMINI_API_KEY belum dipasang"
+      });
     }
 
-    if (!process.env.OPENAI_API_KEY) {
-      return res.status(500).json({ error: 'API key belum terpasang di server.' });
+    const { message, market = "XAUUSD" } = req.body || {};
+
+    if (!message || typeof message !== "string") {
+      return res.status(400).json({
+        error: "Pesan tidak boleh kosong"
+      });
     }
+
+    const systemPrompt = `
+Kamu adalah UCUP AI TRADING,
+asisten trading profesional yang berbahasa Indonesia.
+
+Tugas kamu:
+1. Menjawab pertanyaan seputar trading.
+2. Menjelaskan analisis teknikal.
+3. Membahas RSI, MACD, EMA, Bollinger Bands.
+4. Menjelaskan candlestick dan price action.
+5. Membantu analisis BUY, SELL, dan HOLD.
+6. Menjelaskan manajemen risiko dan psikologi trading.
+
+Pasar utama: ${market}.
+
+Aturan:
+- Gunakan bahasa Indonesia yang mudah dipahami.
+- Berikan analisis secara logis dan terstruktur.
+- Jangan mengarang harga pasar atau data real-time.
+- Jika tidak tersedia data harga, jelaskan keterbatasannya.
+- Jangan menjanjikan keuntungan.
+- Selalu jelaskan risiko trading.
+- Jangan memberikan sinyal pasti tanpa data pendukung.
+- Utamakan keselamatan modal pengguna.
+
+Kamu adalah UCUP AI TRADING.
+`;
 
     const response = await fetch(
-      'https://api.openai.com/v1/chat/completions',
+      "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent",
       {
-        method: 'POST',
+        method: "POST",
         headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${process.env.OPENAI_API_KEY}`
+          "Content-Type": "application/json",
+          "x-goog-api-key": apiKey
         },
         body: JSON.stringify({
-          model: 'gpt-4.1-mini',
-          messages: [
+          systemInstruction: {
+            parts: [{ text: systemPrompt }]
+          },
+          contents: [
             {
-              role: 'system',
-              content: `Kamu adalah UCUP AI TRADING, asisten trading profesional yang berbahasa Indonesia. Bantu pengguna memahami trading XAUUSD dan BTCUSD, analisis teknikal, manajemen risiko, dan strategi. Jangan mengarang harga atau data pasar live. Jika tidak memiliki data pasar terkini, jelaskan keterbatasan tersebut. Jangan menjanjikan profit atau memberikan kepastian hasil trading. Utamakan edukasi dan keselamatan modal.`
-            },
-            {
-              role: 'user',
-              content: `Instrumen: ${market}\nPertanyaan: ${message}`
+              role: "user",
+              parts: [{ text: message }]
             }
           ],
-          temperature: 0.4
+          generationConfig: {
+            temperature: 0.5,
+            maxOutputTokens: 2048
+          }
         })
       }
     );
@@ -43,18 +79,31 @@ module.exports = async (req, res) => {
     const data = await response.json();
 
     if (!response.ok) {
-      return res.status(500).json({
-        error: data.error?.message || 'Permintaan AI gagal.'
+      console.error("Gemini API error:", data);
+
+      return res.status(502).json({
+        error: "Gemini gagal memproses permintaan. Periksa kuota dan konfigurasi API."
       });
     }
 
-    return res.status(200).json({
-      reply: data.choices?.[0]?.message?.content || 'Belum ada jawaban.'
-    });
+    const reply = data.candidates?.[0]?.content?.parts
+      ?.map(part => part.text || "")
+      .join("\n")
+      .trim();
+
+    if (!reply) {
+      return res.status(502).json({
+        error: "Gemini tidak memberikan jawaban."
+      });
+    }
+
+    return res.status(200).json({ reply });
 
   } catch (error) {
+    console.error("Server error:", error);
+
     return res.status(500).json({
-      error: 'Terjadi kesalahan pada server.'
+      error: "Terjadi kesalahan pada server UCUP AI TRADING."
     });
   }
 };
